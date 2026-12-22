@@ -1,6 +1,6 @@
 # Raasta
 
-**[Open Raasta](https://places-and-plan.vercel.app/)**
+**[Open Raasta](https://places-and-plan.vercel.app/)** · [Download APK for Android 8+](https://places-and-plan.vercel.app/Raasta.apk)
 
 A food-first Indian road trip planner for desktop, mobile browsers and Android 8 or later. Pick a starting city and destination, or type a route such as `Bangalore to Mysore`. Open **On the way**, **Where to eat** and **What to see** to browse stops. Open a card for the suggested order or visiting tip and its source. Some chains have separate links for the branch and the brand’s menu. Check individual outlets for availability.
 
@@ -92,5 +92,7 @@ Offline times and distances are estimates between town centres. They omit live t
 `npm run release` runs the build, web tests and native routing tests, signs the APK and writes ZIP files, the source index and checksums into `out/`. Run the browser checks separately against the running server. See [third-party notices](THIRD_PARTY_NOTICES.txt) and [data provenance](DATA.md) before distributing.
 
 ## Vercel
+
+The website serves the signed release in `downloads/Raasta.apk`. For an update, verify the signing certificate and version of `out/Raasta.apk`, replace the published copy, and update the button’s file size.
 
 Import the repository root with the included `vercel.json`. The default build publishes the offline planner. To enable Google routing, add a server-only `GOOGLE_MAPS_API_KEY` in Vercel project settings and redeploy. Restrict the key to Routes API and set a Google Cloud quota. The function's request limit applies per instance. The app does not log trips. Review Vercel's separate infrastructure log settings before launch.

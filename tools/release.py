@@ -51,6 +51,7 @@ SOURCE = (
     [
         ".gitignore",
         ".vercelignore",
+        "downloads/Raasta.apk",
         "vercel.json",
         "package.json",
         "package-lock.json",

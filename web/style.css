@@ -2489,3 +2489,61 @@ dialog::backdrop {
 .dish.sights:before {
   background-image: url(images/sights.webp);
 }
+
+.nav-actions .download-apk {
+  border-color: transparent;
+  text-decoration: none;
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .navbar {
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+  }
+  .navbar nav {
+    justify-content: center;
+    gap: 18px;
+  }
+  .nav-actions .btn {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 880px) {
+  .nav-actions {
+    gap: 6px;
+  }
+  .nav-actions .saved-label {
+    display: none;
+  }
+  .nav-actions [data-do="saved"] {
+    position: relative;
+    width: 38px;
+    padding: 0;
+  }
+  .nav-actions .counter {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+  }
+  .nav-actions .download-apk {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 410px) {
+  .download-apk .icon {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .navbar .brand {
+    font-size: 24px;
+    gap: 3px;
+  }
+  .navbar .brand img {
+    width: 25px;
+  }
+  .nav-actions .download-apk {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}

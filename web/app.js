@@ -186,7 +186,9 @@ function nav() {
        return `<button class="navlink${on ? ' active' : ''}" data-do="${act}" ${on ? 'aria-current="page"' : ''}>${title}</button>`;
      })
      .join('')}</nav>
-   <div class="nav-actions"><button class="btn outline pill ${mode === 'saved' ? 'selected' : ''}" data-do="saved">${i('Heart', 18)} Saved${saved.length ? '<span class="counter">' + saved.length + '</span>' : ''}</button>
+   <div class="nav-actions">
+    <a class="btn primary pill download-apk" href="https://places-and-plan.vercel.app/Raasta.apk" download="Raasta.apk" title="Raasta for Android 8+ · 13.4 MB">${i('Download', 17)} Download APK</a>
+    <button class="btn outline pill ${mode === 'saved' ? 'selected' : ''}" data-do="saved" aria-label="Saved">${i('Heart', 18)} <span class="saved-label">Saved</span>${saved.length ? '<span class="counter">' + saved.length + '</span>' : ''}</button>
     <button class="circle" data-do="menu" aria-label="Menu">${i('Menu', 23)}</button>
    </div></div>`;
 }

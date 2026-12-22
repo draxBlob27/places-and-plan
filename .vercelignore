@@ -9,6 +9,7 @@ dist/
 out/
 tests/
 *.apk
+!downloads/Raasta.apk
 *.idsig
 *.jks
 *.key

@@ -35,7 +35,17 @@ export function buildVercel(output, connected) {
   const dest = join(output, 'static');
   fs.mkdirSync(join(dest, 'images'), { recursive: true });
   for (const name of assets) fs.copyFileSync(join('dist', name), join(dest, name));
+  fs.copyFileSync('downloads/Raasta.apk', join(dest, 'Raasta.apk'));
   const routes = [
+    {
+      src: '/Raasta[.]apk',
+      headers: {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Disposition': 'attachment; filename="Raasta.apk"',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
+      },
+      continue: true,
+    },
     { src: '/(.*)', headers: securityHeaders, continue: true },
     { src: '/', dest: '/index.html' },
     { handle: 'filesystem' },

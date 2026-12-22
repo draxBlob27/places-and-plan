@@ -20,6 +20,7 @@ test('offline Vercel output serves only public assets', (t) => {
   const root = bundle(t, false);
   for (const file of ['index.html', 'india.bin', 'routing.js'])
     assert.deepEqual(fs.readFileSync(root + '/static/' + file), fs.readFileSync('dist/' + file));
+  assert.deepEqual(fs.readFileSync(root + '/static/Raasta.apk'), fs.readFileSync('downloads/Raasta.apk'));
   assert.equal(fs.existsSync(root + '/functions/route.func'), false);
 });
 test('Vercel route handler loads its private town list and fails closed without a key', async (t) => {

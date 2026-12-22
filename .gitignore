@@ -9,6 +9,7 @@ __pycache__/
 out/
 dist/
 *.apk
+!downloads/Raasta.apk
 .DS_Store
 *.p12
 *.pfx

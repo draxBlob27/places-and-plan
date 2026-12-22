@@ -1,4 +1,5 @@
 import {
+  Download,
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
@@ -52,6 +53,7 @@ import {
   CircleCheck,
 } from 'lucide';
 const paths = {
+  Download,
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
