@@ -1,3 +1,4 @@
+import { buildSync } from 'esbuild';
 import fs from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,29 @@ export function buildVercel(output, connected) {
     { handle: 'filesystem' },
   ];
   fs.writeFileSync(join(output, 'config.json'), JSON.stringify({ version: 3, routes }));
+  const visits = join(output, 'functions', 'visits.func');
+  fs.mkdirSync(visits, { recursive: true });
+  buildSync({
+    stdin: {
+      contents: "import handler from './visits.mjs'; module.exports = handler;",
+      resolveDir: process.cwd(),
+    },
+    platform: 'node',
+    target: 'node22',
+    format: 'cjs',
+    bundle: true,
+    outfile: join(visits, 'index.cjs'),
+  });
+  fs.writeFileSync(
+    join(visits, '.vc-config.json'),
+    JSON.stringify({
+      runtime: 'nodejs22.x',
+      handler: 'index.cjs',
+      launcherType: 'Nodejs',
+      shouldAddHelpers: false,
+      maxDuration: 10,
+    }),
+  );
   if (!connected) return;
   // Vercel passes the same raw Node request and response used by the local
   // server. Include only the town allowlist in the function's private dist/.

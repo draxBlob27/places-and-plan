@@ -20,7 +20,7 @@ test('offline Vercel output serves only public assets', (t) => {
   const root = bundle(t, false);
   for (const file of ['index.html', 'india.bin', 'routing.js'])
     assert.deepEqual(fs.readFileSync(root + '/static/' + file), fs.readFileSync('dist/' + file));
-  assert.equal(fs.existsSync(root + '/functions'), false);
+  assert.equal(fs.existsSync(root + '/functions/route.func'), false);
 });
 test('Vercel route handler loads its private town list and fails closed without a key', async (t) => {
   const root = bundle(t, true);
@@ -39,4 +39,35 @@ test('Vercel route handler loads its private town list and fails closed without 
     (await fetch(origin + '/route', { method: 'POST', headers: { origin } })).status,
     503,
   );
+});
+
+import { counter } from '../visits.mjs';
+test('visit counter accepts empty web and native posts only and does not cache or echo errors', async (t) => {
+  let total = 0;
+  const server = http
+    .createServer(
+      counter(async () => {
+        if (total === 2) throw Error('private');
+        return ++total;
+      }),
+    )
+    .listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const host = '127.0.0.1:' + server.address().port;
+  const url = 'http://' + host + '/visits';
+  const post = (headers = {}, body) =>
+    fetch(url, { method: 'POST', headers: { 'X-Raasta-Visit': '1', ...headers }, body });
+  assert.equal((await fetch(url)).status, 405);
+  assert.equal((await post({ origin: 'https://example.org' })).status, 403);
+  assert.equal((await post({}, 'ignored')).status, 403);
+  assert.equal((await fetch(url, { method: 'POST' })).status, 403);
+  const web = await post({ origin: 'https://' + host });
+  assert.equal(web.headers.get('cache-control'), 'no-store');
+  assert.equal(web.headers.get('set-cookie'), null);
+  assert.equal(await web.text(), '1');
+  assert.equal(await (await post()).text(), '2');
+  const unavailable = await post();
+  assert.equal(unavailable.status, 503);
+  assert.equal(await unavailable.text(), '');
 });

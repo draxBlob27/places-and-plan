@@ -194,6 +194,30 @@ $('footer').innerHTML =
   `<div class="wrap row">${brand}<small>Roads © ${external('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors', 'osm')} · ODbL</small>
 <div class="line"><button data-do="explore">Explore</button><button data-do="about">Sources & privacy</button></div></div>`;
 
+// Count a document load once, outside the planner's render cycle.
+if (location.origin === 'https://places-and-plan.vercel.app') {
+  const count = document.createElement('small');
+  count.className = 'visits';
+  count.textContent = 'App + web visits · …';
+  $('footer .row').before(count);
+  fetch('/visits', {
+    method: 'POST',
+    headers: { 'X-Raasta-Visit': '1' },
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    redirect: 'error',
+    signal: globalThis.AbortSignal?.timeout?.(7000),
+  })
+    .then(async (response) => {
+      const value = Number(await response.text());
+      if (!response.ok || !Number.isSafeInteger(value) || value < 1) throw new Error();
+      count.textContent = 'App + web visits · ' + value.toLocaleString('en-IN');
+    })
+    .catch(() => {
+      count.textContent = 'App + web visits unavailable';
+    });
+}
+
 function poster(n, cls = 'poster') {
   const pos = (n % 2 ? '100%' : '0') + ' ' + (n % 4 > 1 ? '100%' : '0');
   return `<span aria-hidden="true" class="${cls}${n >= 4 ? ' second' : ''}" style="--pos:${pos}"></span>`;
@@ -260,7 +284,7 @@ function about() {
  <p>Restaurant picks and dishes come from ${external('https://www.tasteatlas.com/india/restaurants', 'TasteAtlas', 'intext')}, ${external('https://www.cntraveller.in/', 'Condé Nast Traveller India', 'intext')}, ${external('https://www.incredibleindia.gov.in/', 'Incredible India', 'intext')}, state tourism guides and selected venues’ own sites. For sights, we use ${external('https://whc.unesco.org/en/statesparties/in', 'UNESCO', 'intext')}, tourism departments and the places themselves. Open any entry for its source.</p>
  <p>The December 2026 edition covers ${guides.length} destinations with food and sights. Across India, it has ${data.eats.length} food stops and ${data.sights.length} sights. Coverage varies by route. Illustrations represent food and sight categories. Menus and access can change.</p></div>
  <div class="explainer"><h3>${i('ShieldCheck')} Your trip is yours</h3>
- <p>No sign-in, tracking, GPS, analytics, AI or search history. Only bookmarked places and saved trips, including changes to their food stops, are stored on this device. You can clear them in Saved. The app also caches its own files for offline use.</p>
+ <p>No sign-in, GPS, AI or search history. The live website and Android app count online opens together. Raasta stores only the total, without visitor IDs or trip details. Only bookmarked places and saved trips, including changes to their food stops, are stored on this device. You can clear them in Saved. The app also caches its own files for offline use.</p>
  <p>Links open external sites with their own privacy practices. Opening Google Maps shares your chosen places with Google. ${external('https://policies.google.com/privacy', 'Google Privacy Policy', 'intext')} · ${external('https://maps.google.com/help/terms_maps/', 'Google Maps terms', 'intext')}</p></div>
  <p class="small">Offline roads © ${external('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors', 'intext')} (ODbL), via Geofabrik. ${external('https://opendatacommons.org/licenses/odbl/1-0/', 'Licence', 'intext')}</p>
  <details class="notices"><summary>Credits and licences</summary><pre>${esc(notices)}</pre></details>

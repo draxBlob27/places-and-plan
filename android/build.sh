@@ -19,11 +19,7 @@ trap 'rm -rf -- "$work"' EXIT
 node tools/mobile.mjs "$work"
 mkdir -p "$work/classes" "$work/res/drawable-nodpi"
 cp web/images/icon512.png "$work/res/drawable-nodpi/raasta.png"
-if [[ -n "${RAASTA_ROUTE_ORIGIN:-}" ]]; then
-  sed 's|<!-- NETWORK_PERMISSION -->|<uses-permission android:name="android.permission.INTERNET" />|' android/AndroidManifest.xml > "$work/AndroidManifest.xml"
-else
-  cp android/AndroidManifest.xml "$work/AndroidManifest.xml"
-fi
+cp android/AndroidManifest.xml "$work/AndroidManifest.xml"
 "$tools/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 "$tools/aapt2" link -I "$sdk" --manifest "$work/AndroidManifest.xml" -A "$work/assets" -o "$work/app.apk" "$work/res.zip"
 javac --release 11 -classpath "$sdk" -d "$work/classes" android/*.java

@@ -55,6 +55,7 @@ SOURCE = (
         "package.json",
         "package-lock.json",
         "server.mjs",
+        "visits.mjs",
         "android/AndroidManifest.xml",
         "android/Artwork.java",
         "android/Atlas.java",

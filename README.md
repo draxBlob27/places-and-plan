@@ -1,5 +1,7 @@
 # Raasta
 
+**[Open Raasta](https://places-and-plan.vercel.app/)**
+
 A food-first Indian road trip planner for desktop, mobile browsers and Android 8 or later. Pick a starting city and destination, or type a route such as `Bangalore to Mysore`. Open **On the way**, **Where to eat** and **What to see** to browse stops. Open a card for the suggested order or visiting tip and its source. Some chains have separate links for the branch and the brand’s menu. Check individual outlets for availability.
 
 ## Try a trip
@@ -18,7 +20,7 @@ The catalogue contains 4,691 searchable town and city entries, 383 food stops an
 | File | How to use it |
 | --- | --- |
 | `Raasta.html` | Download and open in a current desktop browser. The planner runs locally. File viewers that disable scripts cannot run it. Local bookmarks depend on browser storage permissions. |
-| `Raasta.apk` | Open on Android 8 or later. If prompted, allow installation from the trusted app used to open the file. The signed sideload build requests no Android permissions. |
+| `Raasta.apk` | Open on Android 8 or later. If prompted, allow installation from the trusted app used to open the file. The signed build uses INTERNET for the visit count. Trip planning still works offline. |
 | `Raasta-web.zip` | Unzip and run `node server.mjs` with Node 22 or newer in the extracted directory. No npm install is needed for this package. Or serve the contents of `dist/` on a static HTTPS host for offline routing. |
 | `Raasta-sources.csv` | Open as UTF-8 in a spreadsheet. Each row lists one recommendation, its source, suggested dishes or tip, and location precision for food entries. |
 | `Raasta-source.zip` | Source, data, artwork, fonts, tests and build tools. Rebuild using the instructions below. |
@@ -69,19 +71,25 @@ The downloads need no API key. The sole external API integration is the Google M
 1. Enable the Routes API and billing in a Google Cloud project. Restrict the server key to that API and the server’s outbound IP addresses when possible. Set quotas and billing alerts.
 2. Bind `GOOGLE_MAPS_API_KEY` as a secret in the server environment. In Codex Cloud the target host is `routes.googleapis.com`. Restart `node server.mjs` after binding the secret. Keep keys out of the HTML, APK, command history, Git and public environment files.
 3. Serve the Node app behind HTTPS at the root of your domain. Forward the original Host header. Disable request, query and body logging at the reverse proxy, load balancer and hosting layer. Test a trip and check for **Route from Google Maps**. The proxy accepts only catalogue coordinates, limits the request size and enforces an aggregate ceiling of 30 requests per minute per server process. Configure `ROUTES_PER_MINUTE` to suit your quota. Also enforce quotas at Google, since clients can imitate Origin headers.
-4. For connected Android builds, use `RAASTA_ROUTE_ORIGIN=https://your-domain.example npm run apk`. Replace the example origin with your HTTPS server, with no path or trailing slash. This adds the server’s route URL and Android’s INTERNET permission. The standalone HTML remains local.
+4. For connected Android builds, use `RAASTA_ROUTE_ORIGIN=https://your-domain.example npm run apk`. Replace the example origin with your HTTPS server, with no path or trailing slash. This adds the server’s route URL. The standalone HTML remains local.
 
 Opening a trip in a connected edition sends only the selected town coordinates in the routing request. Google receives the route coordinates from the server. Recommendations and proximity checks run on the device. The software keeps responses in memory only and falls back to OpenStreetMap on failure. Google routes are attributed separately and never drawn on the OpenStreetMap overview. Check current Maps Platform terms and attribution requirements before publishing.
 
+## App and website visits
+
+The footer shows one combined **App + web visits** total. Each online page load (including refreshes) and each Android process start sends one empty POST to the live site's `/visits` endpoint. Navigating between screens does not count again. Offline opens are skipped. The standalone HTML and local development site do not send visits. The number includes repeats and can include automated requests. It cannot measure unique people.
+
+To activate the counter, connect a persistent Redis database to the production Vercel project under **Storage**. Set the server-only `REDIS_URL` (or `KV_URL`) to the TLS connection string beginning with `rediss://` and redeploy. The function atomically increments a single integer, `raasta:visits:v1`. It stores no visitor identifiers, timestamps, routes or device data. The count begins with the first successful request. When storage is unavailable, the planner keeps working and the footer reports that the count is unavailable.
+
 ## Privacy and limitations
 
-There is no account, GPS request, analytics, advertising ID, tracking cookie, user database or request log in Raasta. Unsaved searches and routes stay in memory. Only explicit saves and their chosen waypoints use app storage. External links open a different service that processes requests under its own policies. Browsers, keyboards, operating systems and hosting providers have independent privacy settings.
+There is no account, GPS request, third-party analytics, advertising ID, tracking cookie, user database or request log in Raasta. Unsaved searches and routes stay in memory. Only explicit saves and their chosen waypoints use app storage. External links open a different service that processes requests under its own policies. Browsers, keyboards, operating systems and hosting providers have independent privacy settings.
 
 Offline times and distances are estimates between town centres. They omit live traffic, street-level restrictions, closures and food-stop detours. The route radius is measured in a straight line. Check the correct branch, road access, opening times and menu before driving. Use a navigation app for the actual drive.
 
 ## Distribution
 
-`npm run release` runs the build, web tests and native routing tests, signs the offline APK and writes ZIP files, the source index and checksums into `out/`. Run the browser checks separately against the running server. See [third-party notices](THIRD_PARTY_NOTICES.txt) and [data provenance](DATA.md) before distributing.
+`npm run release` runs the build, web tests and native routing tests, signs the APK and writes ZIP files, the source index and checksums into `out/`. Run the browser checks separately against the running server. See [third-party notices](THIRD_PARTY_NOTICES.txt) and [data provenance](DATA.md) before distributing.
 
 ## Vercel
 

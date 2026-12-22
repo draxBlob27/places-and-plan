@@ -22,6 +22,41 @@ import java.util.concurrent.*;
 
 /** Native Android edition. The only persistent state is explicit bookmarks. */
 public final class MainActivity extends Ui {
+  // One request per process, including across activity recreation.
+  private static final CompletableFuture<String> visits =
+      CompletableFuture.supplyAsync(MainActivity::countVisit);
+  private TextView visitLabel;
+
+  private static String countVisit() {
+    java.net.HttpURLConnection conn = null;
+    try {
+      conn = (java.net.HttpURLConnection)
+          new java.net.URL("https://places-and-plan.vercel.app/visits").openConnection();
+      conn.setInstanceFollowRedirects(false);
+      conn.setConnectTimeout(3500);
+      conn.setReadTimeout(4000);
+      conn.setRequestMethod("POST");
+      conn.setRequestProperty("X-Raasta-Visit", "1");
+      conn.setRequestProperty("User-Agent", "Raasta");
+      conn.setDoOutput(true);
+      conn.setFixedLengthStreamingMode(0);
+      conn.getOutputStream().close();
+      if (conn.getResponseCode() == 200) {
+        try (BufferedReader input = new BufferedReader(new InputStreamReader(
+            conn.getInputStream(), StandardCharsets.US_ASCII))) {
+          long total = Long.parseLong(input.readLine());
+          if (total > 0) return "App + web visits · "
+              + java.text.NumberFormat.getIntegerInstance(Locale.forLanguageTag("en-IN")).format(total);
+        }
+      }
+    } catch (IOException | RuntimeException ignored) {
+      // Offline trips remain available.
+    } finally {
+      if (conn != null) conn.disconnect();
+    }
+    return "App + web visits unavailable";
+  }
+
   private static final int HOME = 0, EXPLORE = 1, SAVED = 2, TRIP = 3, GUIDE = 4;
   private static final String[] TABS = {"On the way", "Where to eat", "What to see"};
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -68,6 +103,9 @@ public final class MainActivity extends Ui {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    visits.thenAccept(label -> runOnUiThread(() -> {
+      if (visitLabel != null && !isDestroyed()) visitLabel.setText(label);
+    }));
     LinearLayout intro = col();
     intro.setGravity(Gravity.CENTER);
     add(intro, icon("brand", 0), 61, 68);
@@ -196,6 +234,9 @@ public final class MainActivity extends Ui {
     gap(column, 28);
     divider(column);
     LinearLayout footer = put(column, pad(col(), side, 11));
+    visitLabel = copy(visits.getNow("App + web visits · …"), 14);
+    visitLabel.setGravity(Gravity.CENTER);
+    add(footer, visitLabel, MATCH, 36);
     LinearLayout line = put(footer, row());
     flex(line, link("Explore India", "Compass", () -> navigate(new Page(EXPLORE))));
     add(line, link("Sources & privacy", "BookOpen", this::about), WRAP, WRAP);
@@ -1333,7 +1374,7 @@ public final class MainActivity extends Ui {
     section(
         info,
         "Your trip is yours",
-        "No sign-in, tracking, GPS, analytics, AI or search logs. Only saved trips, their selected"
+        "Online launches add to a shared app and web total without sending a visitor ID or trip details. No sign-in, GPS, AI or search logs. Only saved trips, their selected"
             + " stops and bookmarked places stay on your device. Use Clear all in Saved to remove"
             + " them. External links have separate privacy practices. Opening Google Maps shares"
             + " your chosen places with Google.");
