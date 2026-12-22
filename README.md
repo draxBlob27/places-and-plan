@@ -82,3 +82,7 @@ Offline times and distances are estimates between town centres. They omit live t
 ## Distribution
 
 `npm run release` runs the build, web tests and native routing tests, signs the offline APK and writes ZIP files, the source index and checksums into `out/`. Run the browser checks separately against the running server. See [third-party notices](THIRD_PARTY_NOTICES.txt) and [data provenance](DATA.md) before distributing.
+
+## Vercel
+
+Import the repository root with the included `vercel.json`. The default build publishes the offline planner. To enable Google routing, add a server-only `GOOGLE_MAPS_API_KEY` in Vercel project settings and redeploy. Restrict the key to Routes API and set a Google Cloud quota. The function's request limit applies per instance. The app does not log trips. Review Vercel's separate infrastructure log settings before launch.

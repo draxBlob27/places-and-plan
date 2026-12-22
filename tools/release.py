@@ -50,6 +50,8 @@ DIST = [
 SOURCE = (
     [
         ".gitignore",
+        ".vercelignore",
+        "vercel.json",
         "package.json",
         "package-lock.json",
         "server.mjs",
@@ -74,6 +76,7 @@ SOURCE = (
         "tests/catalog.test.mjs",
         "tests/routing.test.mjs",
         "tests/server.test.mjs",
+        "tests/vercel.test.mjs",
         "tools/build.mjs",
         "tools/catalog.mjs",
         "tools/mobile-fonts.py",
@@ -83,6 +86,7 @@ SOURCE = (
         "tools/roads.py",
         "tools/tasteatlas.py",
         "tools/tourism.py",
+        "tools/vercel.mjs",
         "web/app.js",
         "web/app.webmanifest",
         "web/guide.js",

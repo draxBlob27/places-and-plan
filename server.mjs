@@ -14,6 +14,13 @@ const types = {
   woff2: 'font/woff2',
   bin: 'application/octet-stream',
 };
+export const securityHeaders = {
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
+  'Content-Security-Policy':
+    "default-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+};
 const mobile = 'https://appassets.androidplatform.net';
 const coords = (p) =>
   Array.isArray(p) &&
@@ -28,27 +35,23 @@ function answer(res, status, body = '', type = 'text/plain') {
   res.end(body);
 }
 const waypoint = ([latitude, longitude]) => ({ location: { latLng: { latitude, longitude } } });
-export function app({
+export function createHandler({
   key = process.env.GOOGLE_MAPS_API_KEY,
   send = fetch,
   limit = Number(process.env.ROUTES_PER_MINUTE || 30),
 } = {}) {
   const allowed = new Map();
-  const towns = new Set(JSON.parse(fs.readFileSync(dir + 'route-points.json')).map((p) => p.join(',')));
+  const towns = new Set(
+    JSON.parse(fs.readFileSync(dir + 'route-points.json')).map((p) => p.join(',')),
+  );
   const known = (p) => coords(p) && towns.has(p.join(','));
   for (const f of fs.readdirSync(dir, { recursive: true })) {
     if (fs.statSync(dir + f).isFile() && types[f.split('.').pop()]) allowed.set('/' + f, f);
   }
   let remaining = limit,
     reset = Date.now() + 60000;
-  return http.createServer(async (req, res) => {
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
-    );
+  return async (req, res) => {
+    for (const [name, value] of Object.entries(securityHeaders)) res.setHeader(name, value);
     const url = req.url.split('?')[0];
     if (url === '/route') {
       const origin = req.headers.origin;
@@ -97,7 +100,8 @@ export function app({
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': key,
-            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
+            'X-Goog-FieldMask':
+              'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
           },
           body: JSON.stringify({
             origin: waypoint(from),
@@ -139,9 +143,16 @@ export function app({
     fs.createReadStream(dir + file)
       .on('error', () => res.destroy())
       .pipe(res);
-  });
+  };
 }
+
+export function app(options) {
+  return http.createServer(createHandler(options));
+}
+
 if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
-  app().listen(port, process.env.HOST || '0.0.0.0', () => console.log('Raasta listening on port', port));
+  app().listen(port, process.env.HOST || '0.0.0.0', () =>
+    console.log('Raasta listening on port', port),
+  );
 }
