@@ -1,0 +1,12 @@
+{
+  "name": "Raasta — Food & road trips in India",
+  "short_name": "Raasta",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffbf3",
+  "theme_color": "#fffbf3",
+  "icons": [
+    { "src": "images/icon192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "images/icon512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

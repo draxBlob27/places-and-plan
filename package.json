@@ -1,0 +1,32 @@
+{
+  "name": "raasta-india",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A food-first road trip planner for India",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "data": "node tools/catalog.mjs",
+    "build": "npm run data && node tools/build.mjs",
+    "dev": "npm run build && node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "apk": "npm run build && bash android/build.sh",
+    "pretest": "npm run build",
+    "test:android": "bash tests/android.sh",
+    "test:browser": "python3 tests/browser.py",
+    "release": "npm test && npm run test:android && npm run apk && python3 tools/release.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "lucide": "1.94.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3"
+  }
+}
